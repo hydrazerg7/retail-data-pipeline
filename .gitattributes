@@ -1,0 +1,7 @@
+# One line ending everywhere, so Windows and Mac laptops produce the same diffs CI sees.
+* text=auto eol=lf
+
+# Files from the challenge stay byte for byte (the tests compare the extract's hashes).
+data/raw/*.csv -text
+scripts/seed_data.py -text
+*.db binary

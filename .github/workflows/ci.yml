@@ -1,0 +1,97 @@
+# Runs on every pull request, on every push to main and every Monday, so a new pandas release that
+# breaks the challenge's commands shows up here before a reviewer sees it.
+# main accepts a pull request only when all three jobs pass (CONTRIBUTING.md, "How a change reaches main").
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 13 * * 1"
+  workflow_dispatch:
+
+# Read only. CI never writes to the repo, and a pull request from a fork gets no secrets.
+permissions:
+  contents: read
+
+# A new push to a branch cancels the run it replaces.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # The pinned versions in constraints.txt: the environment every engineer installs.
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Actions are pinned to a commit, not a movable tag. Dependabot proposes updates.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+            constraints.txt
+      - name: Install the pinned versions
+        run: pip install -r requirements-dev.txt
+      - name: Lint
+        run: ruff check --output-format=github .
+      - name: Format
+        run: ruff format --check .
+      - name: Run the pipeline (exit 1 if rows or money do not reconcile, 2 if an input breaks its contract)
+        run: python src/pipeline.py
+      - name: Tests (golden answers, cleaning rules, every README number)
+        run: pytest
+      - name: Cross-check every answer in plain pandas
+        run: python scripts/crosscheck.py
+      - name: Keep the outputs and the run manifest for the reviewer
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pipeline-output
+          path: output/
+          if-no-files-found: warn
+          retention-days: 14
+
+  # The challenge's three commands, word for word, on the newest versions requirements.txt allows.
+  # This is what a reviewer gets on the day they clone the repo.
+  newest-versions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - name: pip install -r requirements.txt
+        run: pip install -r requirements.txt
+      - name: python src/pipeline.py
+        run: python src/pipeline.py
+      - name: pytest tests/
+        run: pytest tests/
+
+  # The oldest versions requirements.txt allows, on Python 3.10, the oldest the challenge allows,
+  # so both promises stay true.
+  oldest-versions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.10"
+      - name: Install the oldest versions requirements.txt allows
+        # Keep these in step with the lower bounds in requirements.txt.
+        run: pip install "pandas==2.2.2" "numpy==2.0.0" "pytest==8.0.0"
+      - name: Tests (they run the pipeline and the cross-check too)
+        run: pytest

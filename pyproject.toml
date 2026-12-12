@@ -1,0 +1,16 @@
+# Tool settings shared by everyone on the team. CI and pre-commit read this same file.
+
+[tool.ruff]
+line-length = 120  # data code carries long SQL and f-strings; 120 keeps them on one line
+target-version = "py310"  # the challenge allows Python 3.10 and newer
+src = ["src", "tests"]
+extend-exclude = ["scripts/seed_data.py"]  # provided by the challenge, kept byte for byte
+force-exclude = true  # pre-commit passes file names; keep the exclude above in force
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501"]  # the formatter owns line length
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

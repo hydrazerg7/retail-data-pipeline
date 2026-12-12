@@ -1,0 +1,6 @@
+# What the pipeline and its tests need, so the challenge's commands work as written:
+#   pip install -r requirements.txt, python src/pipeline.py, pytest tests/
+# CI tests these ranges at the newest and the oldest versions they allow.
+pandas>=2.2.2,<4
+numpy>=2.0,<3
+pytest>=8.0

@@ -1,0 +1,19 @@
+# Bots propose, people merge. Dependabot opens grouped update pull requests once a month,
+# and they go through the same CI and code owner review as everyone else's.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      python:
+        patterns: ["*"]

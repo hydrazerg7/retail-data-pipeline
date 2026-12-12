@@ -1,0 +1,25 @@
+# A pull request into main needs an approving review from a code owner (CONTRIBUTING.md).
+# Code owners are people with write access. Agent and bot accounts are never listed here,
+# so they can open a pull request but cannot give the approval it needs.
+#
+# On the team this file names a GitHub team and the lead, for example:
+#   *                         @your-org/data-engineers
+#   /src/config.py            @your-lead
+#   /.github/                 @your-lead
+
+# Everything
+*                         @hydrazerg7
+
+# The business rules, the golden answers and the client extract: the lead reviews every change.
+/src/config.py            @hydrazerg7
+/tests/test_pipeline.py   @hydrazerg7
+/tests/test_readme.py     @hydrazerg7
+/data/raw/                @hydrazerg7
+
+# The checks and the review rules themselves: the lead reviews every change, so a pull request
+# cannot loosen the checks it has to pass.
+/.github/                 @hydrazerg7
+/AGENTS.md                @hydrazerg7
+/CONTRIBUTING.md          @hydrazerg7
+/pyproject.toml           @hydrazerg7
+/.pre-commit-config.yaml  @hydrazerg7

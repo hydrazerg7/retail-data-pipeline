@@ -1,0 +1,6 @@
+# The team environment: requirements.txt plus the lint tools, at the exact versions in
+# constraints.txt. One install command for every engineer and for CI.
+-r requirements.txt
+-c constraints.txt
+ruff
+pre-commit
