@@ -1,5 +1,7 @@
 # Retail data pipeline: Mindex data engineer challenge
 
+[![CI](https://github.com/hydrazerg7/retail-data-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/hydrazerg7/retail-data-pipeline/actions/workflows/ci.yml)
+
 Grant Lange. A Python and SQLite pipeline that profiles three retail extracts, cleans them, loads a star schema and answers five questions.
 
 I directed this build and verified the results myself. Claude, an AI coding agent, helped write the code (see [About this build](#about-this-build)). The core is the pipeline, the answers and the data quality findings. The team setup (CI, CONTRIBUTING.md, AGENTS.md and CODEOWNERS) is an extra that shows how I would run this on a team.
